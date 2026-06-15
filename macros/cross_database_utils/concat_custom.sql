@@ -11,6 +11,6 @@
 
 {% macro athena__concat_custom(fields) %}
     {% for field in fields %}
-        cast({{ field }} as varchar) {{ ' || ' if not loop.last }}
+        cast(coalesce({{ field }}, '__NULL__') as varchar) {{ ' || ' if not loop.last }}
     {% endfor %}
 {% endmacro %}
