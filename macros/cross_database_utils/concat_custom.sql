@@ -6,7 +6,20 @@
 {%- endmacro %}
 
 {% macro default__concat_custom(fields) -%}
-    {{ return(dbt.concat(fields)) }}
+
+    {% if var('coalesce_before_concats', False) %}
+        {% set my_columns = fields %}
+        {% set coalesced_columns = [] %}
+
+        {# Dynamically apply coalesce to each column #}
+        {% for col in my_columns %}
+            {% do coalesced_columns.append("coalesce(cast(" ~ col ~ " as string), '__NULL__')") %}
+        {% endfor %}
+
+        {{ return(dbt.concat(coalesced_columns)) }}
+    {% else %}
+        {{ return(dbt.concat(fields)) }}
+    {% endif %}
 {%- endmacro %}
 
 {% macro athena__concat_custom(fields) %}

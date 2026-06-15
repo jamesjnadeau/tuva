@@ -19,5 +19,17 @@
 {%- endmacro %}
 
 {% macro default__concat_strings(args) -%}
-    {{ dbt.concat(args) }}
+
+    {% if var('coalesce_before_concats', False) %}
+        {% set my_columns = fields %}
+        {% set coalesced_columns = [] %}
+
+        {# Dynamically apply coalesce to each column #}
+        {% for col in my_columns %}
+            {% do coalesced_columns.append("coalesce(" ~ col ~ ", '')") %}
+        {% endfor %}
+        {{ dbt.concat(coalesced_columns) }}
+    {% else %}
+        {{ dbt.concat(args) }}
+    {% endif %}
 {%- endmacro %}
